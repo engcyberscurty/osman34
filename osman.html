@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>صلة</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+background:linear-gradient(135deg,#F5E6D3,#D2B48C);
+}
+
+.page{
+display:none;
+min-height:100vh;
+padding:20px;
+text-align:center;
+opacity:0;
+transform:translateY(20px);
+transition:0.5s ease;
+}
+
+.active{
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+opacity:1;
+transform:translateY(0);
+}
+
+.title {
+    font-size: 55px;
+    font-weight: bold;
+    background: linear-gradient(to right, #5C3A21, #A47148, #D1A07B);
+    -webkit-background-clip: text; /* للمتصفحات مثل كروم وسافاري */
+    background-clip: text;         /* النسخة القياسية */
+    -webkit-text-fill-color: transparent;
+    animation: titleIn 1s ease;
+}
+
+@keyframes titleIn{
+from{opacity:0;transform:scale(0.5) translateY(-20px)}
+to{opacity:1;transform:scale(1) translateY(0)}
+}
+
+button{
+padding:12px 20px;
+border:none;
+border-radius:20px;
+background:#8B4513;
+color:#fff;
+margin:5px;
+cursor:pointer;
+width:90%;
+max-width:320px;
+transition:0.3s;
+}
+
+button:hover{transform:scale(1.05)}
+
+input,select,textarea{
+width:90%;
+max-width:320px;
+padding:10px;
+margin:6px;
+border:none;
+border-radius:10px;
+}
+
+.hero-img{
+width:180px;
+animation:float 2s infinite ease-in-out;
+}
+
+@keyframes float{
+0%{transform:translateY(0)}
+50%{transform:translateY(-10px)}
+100%{transform:translateY(0)}
+}
+
+.box{
+background:#222;
+color:#fff;
+padding:15px;
+border-radius:10px;
+margin-top:10px;
+width:90%;
+max-width:500px;
+}
+
+.sidebar-notification{
+position:fixed;
+right:10px;
+top:90px;
+background:gold;
+padding:10px;
+border-radius:10px;
+display:none;
+z-index:999;
+animation:slideIn 0.5s;
+}
+
+@keyframes slideIn{
+from{transform:translateX(100px);opacity:0}
+to{transform:translateX(0);opacity:1}
+}
+
+.add-btn{
+position:fixed;
+top:15px;
+left:15px;
+width:50px;
+height:50px;
+border-radius:50%;
+background:#D4AF37;
+font-size:25px;
+display:none;
+}
+
+.dashboard{
+background:#fff;
+color:#000;
+padding:15px;
+border-radius:10px;
+width:90%;
+max-width:600px;
+text-align:right;
+}
+
+.nav{
+display:flex;
+flex-wrap:wrap;
+justify-content:center;
+gap:10px;
+}
+
+@media(max-width:480px){
+.title{font-size:35px}
+button{width:95%}
+.hero-img{width:140px}
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div id="start" class="page active">
+<div class="title">صلة</div>
+<img class="hero-img" src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png">
+<p>متابعة تعليم ابنك لحظة بلحظة</p>
+<button onclick="openPage('signup')">ابدأ الآن</button>
+</div>
+
+<div id="signup" class="page">
+<h2>تسجيل</h2>
+
+<input id="name" placeholder="الاسم">
+<input id="phone" placeholder="الرقم">
+<input id="email" placeholder="الإيميل">
+<input id="pass" type="password" placeholder="كلمة المرور">
+<input id="confirm" type="password" placeholder="تأكيد">
+
+<select id="role">
+<option value="">اختر الفئة</option>
+<option value="student">طالب</option>
+<option value="teacher">مدرس</option>
+<option value="parent">ولي أمر</option>
+</select>
+
+<input id="code" placeholder="كود الدخول">
+
+<button onclick="register()">دخول</button>
+</div>
+
+<div id="home" class="page">
+
+<div class="title">صلة</div>
+
+<div class="nav">
+<button onclick="openSubject('arabic')">عربي</button>
+<button onclick="openSubject('math')">رياضيات</button>
+<button onclick="openSubject('science')">علوم</button>
+<button onclick="openSubject('english')">إنجليزي</button>
+<button onclick="openSubject('social')">دراسات</button>
+</div>
+
+<button id="dashBtn" onclick="openPage('teacherDash')" style="display:none">لوحة المدرس</button>
+<button onclick="logout()">خروج</button>
+
+</div>
+
+<div id="subject" class="page">
+
+<div class="title" id="subjectTitle"></div>
+
+<button class="add-btn" id="teacherBtn" onclick="openPage('addHomework')">+</button>
+
+<button onclick="show('lessons')">شرح</button>
+<button onclick="show('homework')">واجب</button>
+<button onclick="show('exam')">امتحان</button>
+<button onclick="show('video')">فيديو</button>
+
+<div class="box" id="content"></div>
+
+<button onclick="openPage('home')">رجوع</button>
+
+</div>
+
+<div id="addHomework" class="page">
+<h2>إضافة واجب</h2>
+<input id="hwTitle" placeholder="عنوان">
+<textarea id="hwDetails" placeholder="تفاصيل"></textarea>
+<button onclick="addHW()">حفظ</button>
+</div>
+
+<div id="teacherDash" class="page">
+
+<div class="title">لوحة تحكم المدرس</div>
+
+<div class="dashboard">
+
+<h3>إدارة الواجبات</h3>
+<button onclick="showDash('hw')">عرض كل الواجبات</button>
+<button onclick="showDash('add')">إضافة واجب جديد</button>
+
+<h3> الطلاب</h3>
+<button onclick="showDash('students')">عرض الطلاب</button>
+
+<h3>💬 الرسائل</h3>
+<button onclick="showDash('messages')">عرض الرسائل</button>
+
+<div id="dashContent" class="box"></div>
+
+</div>
+
+<button onclick="openPage('home')">رجوع</button>
+
+</div>
+
+<div class="sidebar-notification" id="notif">📌 واجب جديد</div>
+
+<script>
+
+let role="";
+let currentSubject="";
+
+function openPage(id){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+}
+
+function register(){
+    role = document.getElementById('role').value;
+    let code = document.getElementById('code').value;
+
+    if(role === "teacher" && code !== "9999") return alert("كود المدرس خطأ");
+    if(role === "student" && code !== "1234") return alert("كود الطالب خطأ");
+
+    // السطر ده هو اللي هيفتح صفحة امين اللي فيها الكورسات
+    window.location.href = "amin.html"; 
+}
+
+function openSubject(sub){
+currentSubject=sub;
+document.getElementById('subjectTitle').innerText=sub;
+openPage('subject');
+}
+
+function show(type){
+let txt="";
+if(type==="homework") txt=localStorage.getItem(currentSubject+"_hw")||"لا يوجد";
+if(type==="lessons") txt="شرح";
+if(type==="exam") txt="امتحانات";
+if(type==="video") txt="فيديو";
+document.getElementById('content').innerText=txt;
+}
+
+function addHW(){
+let t=document.getElementById('hwTitle').value;
+let d=document.getElementById('hwDetails').value;
+localStorage.setItem(currentSubject+"_hw",t+" - "+d);
+document.getElementById('notif').style.display="block";
+alert("تم الإضافة");
+openPage('home');
+}
+
+function showDash(type){
+let box=document.getElementById('dashContent');
+
+if(type==='hw') box.innerHTML=" كل الواجبات المضافة لكل المواد";
+if(type==='add') box.innerHTML="➕ استخدم زر + لإضافة واجب جديد";
+if(type==='students') box.innerHTML=" قائمة الطلاب المسجلين (تجريبية)";
+if(type==='messages') box.innerHTML=" لا توجد رسائل حالياً";
+}
+
+function logout(){
+openPage('signup');
+}
+
+</script>
+
+</body>
+</html>

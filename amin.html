@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة صلة التعليمية - النظام المتكامل</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-body: #e3d3bd;        
+            --bg-card: #f7ede2;        
+            --primary-brown: #8B4513; 
+            --accent-gold: #c5a059;    
+            --text-main: #4a3728;      
+            --white: #ffffff;
+            --border: #d4c1a7;
+            --danger: #b91c1c; 
+            --success: #27ae60;
+            --warning: #facc15;
+            --primary-blue: #4834d4;
+            --accent-purple: #be2edd;
+        }
+
+        body { 
+            margin: 0; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: var(--bg-body); 
+            color: var(--text-main); 
+            padding-bottom: 50px;
+            line-height: 1.6;
+        }
+        
+        header { 
+            background: var(--primary-brown); 
+            color: #ffffff; padding: 20px; text-align: center; 
+            font-weight: bold; font-size: 1.5rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+
+        nav { 
+            display: flex; background: var(--white); overflow-x: auto; 
+            padding: 12px; gap: 8px; position: sticky; top: 0; z-index: 1000;
+            border-bottom: 1px solid var(--border);
+            -webkit-overflow-scrolling: touch;
+        }
+
+        nav button { 
+            padding: 10px 22px; border: none; border-radius: 25px;
+            background: #eee4d8; color: var(--text-main);
+            font-size: 14px; cursor: pointer; transition: 0.3s;
+            font-weight: 600; white-space: nowrap;
+        }
+
+        nav button.active { background: var(--primary-brown); color: #ffffff; box-shadow: 0 4px 8px rgba(139, 69, 19, 0.3); }
+
+        .container { padding: 15px; max-width: 850px; margin: auto; }
+        .section { display: none; }
+        .section.active { display: block; animation: fadeIn 0.4s ease; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .card { 
+            background: var(--white); border-radius: 20px; padding: 20px; 
+            margin-bottom: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); 
+            border: 1px solid var(--border);
+        }
+        
+        h3 { color: var(--primary-brown); margin-top: 0; text-align: center; margin-bottom: 20px; }
+
+        .table-container { width: 100%; overflow-x: auto; margin-top: 10px; border-radius: 10px; border: 1px solid var(--border); }
+        table { width: 100%; border-collapse: collapse; background: white; min-width: 500px; }
+        th, td { border: 1px solid var(--border); padding: 12px; text-align: center; font-size: 14px; }
+        th { background: var(--bg-card); color: var(--primary-brown); }
+
+        input, select, textarea { width: 100%; padding: 12px; margin-bottom: 12px; border-radius: 10px; border: 1px solid var(--border); box-sizing: border-box; font-family: inherit; font-size: 16px; outline: none; }
+        input:focus, select:focus { border-color: var(--primary-brown); }
+        
+        .main-btn { width: 100%; padding: 14px; border: none; border-radius: 25px; background: var(--primary-brown); color: #fff; cursor: pointer; font-weight: bold; transition: 0.3s; font-size: 16px; }
+        .main-btn:active { transform: scale(0.97); }
+        .danger-btn { width: 100%; padding: 14px; background: var(--danger); color: white; border: none; border-radius: 25px; font-weight: bold; margin-top: 10px; cursor: pointer; transition: 0.3s; }
+        .danger-btn:active { transform: scale(0.97); }
+
+        .flex-row { display: flex; gap: 10px; flex-wrap: wrap; }
+        .flex-item { flex: 1; min-width: 140px; }
+        .data-label { font-weight: bold; color: var(--primary-brown); }
+        
+        .result-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); 
+            gap: 15px; 
+            margin-top: 20px; 
+            padding: 20px; 
+            background: #fdfaf5; 
+            border-radius: 15px; 
+            border: 2px dashed var(--accent-gold);
+        }
+
+        .profile-img-upload {
+            width: 130px; height: 130px; border-radius: 50%; 
+            background: #f0f0f0; margin: 0 auto 15px; 
+            display: flex; align-items: center; justify-content: center; 
+            overflow: hidden; border: 3px solid var(--accent-gold);
+            cursor: pointer; position: relative; box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .profile-img-upload img { width: 100%; height: 100%; object-fit: cover; }
+        .profile-img-upload span { position: absolute; font-size: 11px; color: #666; text-align: center; padding: 5px; }
+
+        #map { height: 300px; border-radius: 15px; border: 2px solid var(--accent-gold); margin-bottom: 10px; z-index: 1; }
+        .wallet-card { background: linear-gradient(135deg, var(--primary-brown), var(--accent-gold)); color: white; padding: 30px; border-radius: 20px; text-align: center; box-shadow: 0 6px 15px rgba(0,0,0,0.15); }
+        
+        .follow-up-slider { position: relative; overflow: hidden; width: 100%; }
+        .pages-wrapper { display: flex; transition: transform 0.6s cubic-bezier(0.77, 0, 0.175, 1); }
+        .follow-page { min-width: 100%; box-sizing: border-box; padding: 5px; }
+        .grid-layout { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-top: 20px; }
+        .mini-badge { background: #f8f9fa; padding: 15px; border-radius: 15px; border-bottom: 4px solid var(--primary-blue); text-align: center; }
+        .mini-badge h4 { margin: 0 0 10px 0; font-size: 14px; }
+        .mini-badge input { width: 60px; text-align: center; border: 1px solid #ddd; border-radius: 8px; margin-bottom: 0; padding: 5px; font-weight: bold; }
+
+        .att-item { display: flex; align-items: center; justify-content: space-between; padding: 15px; border-radius: 12px; margin-top: 10px; border-right: 6px solid; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .present { background: #f0fdf4; color: #166534; border-right-color: #22c55e; }
+        .absent { background: #fef2f2; color: #991b1b; border-right-color: #ef4444; }
+        .late { background: #fefce8; color: #854d0e; border-right-color: var(--warning); }
+
+        .slider-controls { display: flex; justify-content: center; gap: 15px; margin-top: 20px; }
+        .btn-nav { background: var(--primary-brown); color: white; border: none; padding: 10px 30px; border-radius: 50px; cursor: pointer; font-weight: bold; transition: 0.3s; }
+        .btn-nav:disabled { background: #ccc; cursor: not-allowed; }
+        
+        @media (max-width: 600px) {
+            header { font-size: 1.2rem; padding: 15px; }
+            .container { padding: 10px; }
+            .wallet-card { padding: 20px; }
+        }
+    </style>
+</head>
+<body onload="initMap()">
+
+<header>منصة صلة التعليمية</header>
+
+<nav id="mainNav">
+    <button onclick="showPage('att-page', this)" class="active">الحضور</button>
+    <button onclick="showPage('table-page', this)">الجداول</button>
+    <button onclick="showPage('wallet-page', this)">المحفظة</button>
+    <button onclick="showPage('bus-page', this)">تتبع الباص</button>
+    <button onclick="showPage('follow-page', this)">المتابعة</button>
+    <button onclick="showPage('personal-page', this)">البيانات الشخصية</button>
+    <!-- دا كدا كود صفحة الرجوع لصفحة عثمان اللي فيها الفورم -->
+<button onclick="window.location.href='osman.html'" style="background: var(--danger); color: white;">خروج</button>
+
+</nav>
+
+<div class="container">
+    
+    <section id="att-page" class="section active">
+        <div class="card">
+            <h3>تسجيل حالة حضور اليوم</h3>
+            <label>تاريخ اليوم:</label>
+            <input type="date" id="attDate">
+            <label>الحالة:</label>
+            <select id="attStatus">
+                <option value="حاضر">حاضر ✅</option>
+                <option value="غائب">غائب ❌</option>
+                <option value="متأخر">متأخر ⏳</option>
+            </select>
+            <button class="main-btn" onclick="addAttendance()">إضافة للسجل</button>
+        </div>
+        <div id="attendance-list"></div>
+    </section>
+
+    <section id="table-page" class="section">
+        <div class="card">
+            <h3>المرحلة الإعدادية</h3>
+            <div class="table-container">
+                <table>
+                    <tr><th>المواد المضافة للمجموع</th><th>المواد غير المضافة</th></tr>
+                    <tr><td>عربي، إنجليزي، علوم، رياضيات، دراسات</td><td>تربية دينية، حاسب آلي، تربية فنية</td></tr>
+                </table>
+            </div>
+        </div>
+        <div class="card">
+            <h3>الابتدائية (1 - 3)</h3>
+            <div class="table-container">
+                <table>
+                    <tr><th>المواد المضافة للمجموع</th><th>المواد غير المضافة</th></tr>
+                    <tr><td>عربي، إنجليزي، رياضيات، تنمية مهارات</td><td>تربية دينية</td></tr>
+                </table>
+            </div>
+        </div>
+        <div class="card">
+            <h3>الابتدائية (4 - 6)</h3>
+            <div class="table-container">
+                <table>
+                    <tr><th>المواد المضافة للمجموع</th><th>المواد غير المضافة</th></tr>
+                    <tr><td>عربي، إنجليزي، دراسات، علوم، رياضيات</td><td>تربية دينية، حاسب آلي</td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section id="wallet-page" class="section">
+        <div class="wallet-card">
+            <p style="margin:0; opacity:0.9;">إجمالي الرصيد المدفوع</p>
+            <h1 id="totalBalance" style="margin:10px 0;">0.00 ج.م</h1>
+        </div>
+        <div class="card" style="margin-top:20px;">
+            <h3>تسجيل عملية دفع</h3>
+            <input type="text" id="payDesc" placeholder="مثلاً: مصاريف الترم الأول">
+            <input type="number" id="payAmount" placeholder="المبلغ بالجنيه">
+            <button class="main-btn" onclick="addPayment()">تأكيد عملية الدفع</button>
+        </div>
+        <div id="payment-list"></div>
+    </section>
+
+    <section id="bus-page" class="section">
+        <div id="map"></div>
+        <div class="card">
+            <h3>تتبع خط سير الباص</h3>
+            <input type="text" id="startLoc" placeholder="نقطة الانطلاق الحالية" value="القاهرة">
+            <input type="text" id="endLoc" placeholder="الوجهة القادمة" value="المدرسة">
+            <button class="main-btn" onclick="updateBusPath()">تحديث الموقع على الخريطة</button>
+            <button class="danger-btn" onclick="reportBusAbsence()">إبلاغ عن غياب الباص</button>
+        </div>
+    </section>
+
+    <section id="follow-page" class="section">
+        <div class="card">
+            <div class="follow-up-slider">
+                <div class="pages-wrapper" id="slider">
+                    <div class="follow-page">
+                        <h2 style="color: var(--primary-blue); text-align: center; font-size: 1.2rem;">📚 تقييم المواد الدراسية</h2>
+                        <div class="grid-layout">
+                            <div class="mini-badge"><h4>العربية</h4><input type="number" value="10"></div>
+                            <div class="mini-badge"><h4>الرياضيات</h4><input type="number" value="9"></div>
+                            <div class="mini-badge"><h4>العلوم</h4><input type="number" value="10"></div>
+                            <div class="mini-badge"><h4>الدراسات</h4><input type="number" value="8"></div>
+                        </div>
+                    </div>
+                    <div class="follow-page">
+                        <h2 style="color: var(--accent-purple); text-align: center; font-size: 1.2rem;">🎨 الأنشطة والتفاعل</h2>
+                        <div class="grid-layout">
+                            <div class="mini-badge" style="border-color: var(--accent-purple);"><h4>رياضة</h4><input type="number" value="10"></div>
+                            <div class="mini-badge" style="border-color: var(--accent-purple);"><h4>فنون</h4><input type="number" value="9"></div>
+                            <div class="mini-badge" style="border-color: var(--accent-purple);"><h4>تفاعل</h4><input type="number" value="10"></div>
+                            <div class="mini-badge" style="border-color: var(--accent-purple);"><h4>جماعي</h4><input type="number" value="8"></div>
+                        </div>
+                    </div>
+                    <div class="follow-page">
+                        <h2 style="color: var(--primary-blue); text-align: center; font-size: 1.2rem;">📅 التقرير الأسبوعي</h2>
+                        <div class="table-container">
+                            <table style="min-width: 100%;">
+                                <thead>
+                                    <tr><th>اليوم</th><th>السلوك</th><th>المشاركة</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td>الأحد</td><td>ممتاز ✨</td><td>فعال</td></tr>
+                                    <tr><td>الاثنين</td><td>ملتزم</td><td>مشارك</td></tr>
+                                    <tr><td>الثلاثاء</td><td>ممتاز ✨</td><td>مبدع</td></tr>
+                                    <tr><td>الأربعاء</td><td>جيد جداً</td><td>مشارك</td></tr>
+                                    <tr><td>الخميس</td><td>ممتاز ✨</td><td>مبدع</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="follow-page">
+                        <h2 style="color: var(--success); text-align: center; font-size: 1.2rem;">📊 مستوى الأداء الشهري</h2>
+                        <div style="height: 200px; position: relative;">
+                            <canvas id="monthlyChart"></canvas>
+                        </div>
+                        <div class="card" style="background:#f0fdf4; border:1px dashed var(--success); margin-top:10px; text-align: center; padding: 10px;">
+                            <h4 style="margin:0; color:var(--success);">التقدير العام للطلب: إمتياز ✨</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="slider-controls">
+                <button class="btn-nav" id="prevBtn" onclick="navFollow(-1)" disabled>السابق</button>
+                <button class="btn-nav" id="nextBtn" onclick="navFollow(1)">التالي</button>
+            </div>
+        </div>
+    </section>
+
+    <section id="personal-page" class="section">
+        <div class="card">
+            <h3>ملف الطالب الشخصي</h3>
+            
+            <div style="text-align: center; margin-bottom: 20px;">
+                <div class="profile-img-upload" onclick="document.getElementById('stPhoto').click()">
+                    <span id="imgPlaceholder">اضغط هنا لإضافة صورة الطالب الشخصية</span>
+                    <img id="previewImg" src="" style="display:none;">
+                </div>
+                <input type="file" id="stPhoto" accept="image/*" onchange="handleImage(this)" style="display:none;">
+            </div>
+
+            <div class="form-group"><label>الاسم بالكامل:</label><input type="text" id="stName" placeholder="أدخل اسم الطالب الرباعي"></div>
+            <div class="flex-row">
+                <div class="flex-item"><label>النوع:</label><select id="stGender"><option>ذكر</option><option>أنثى</option></select></div>
+                <div class="flex-item"><label>السن:</label><input type="number" id="stAge" placeholder="مثلاً: 12"></div>
+                <div class="flex-item">
+                    <label>فصيلة الدم:</label>
+                    <select id="stBlood">
+                        <option>A+</option><option>B+</option><option>O+</option><option>AB+</option>
+                        <option>A-</option><option>B-</option><option>O-</option><option>AB-</option>
+                    </select>
+                </div>
+            </div>
+            <div class="flex-row">
+                <div class="flex-item"><label>المستوى الدراسي:</label><input type="text" id="stLevel" placeholder="مثلاً: الصف السادس"></div>
+                <div class="flex-item"><label>رقم الهاتف:</label><input type="tel" id="stPhone" placeholder="رقم ولي الأمر"></div>
+            </div>
+            <div class="flex-row">
+                <div class="flex-item"><label>جهة اتصال الطوارئ:</label><input type="tel" id="stEmergency" placeholder="رقم بديل"></div>
+                <div class="flex-item"><label>العنوان السكني:</label><input type="text" id="stAddress" placeholder="المنطقة - الشارع"></div>
+            </div>
+            <label>ملاحظات صحية (اختياري):</label>
+            <textarea id="stHealth" rows="3" placeholder="هل يعاني الطالب من أي حساسية أو أمراض؟"></textarea>
+            
+            <button class="main-btn" onclick="saveStudentData()">حفظ البيانات وإصدار البطاقة</button>
+
+            <div id="displayArea" style="display:none;">
+                <hr style="margin: 30px 0; border: none; border-top: 1px solid var(--border);">
+                <h3 style="color: var(--success);">بطاقة الهوية التعليمية</h3>
+                <div id="studentCard" class="result-grid"></div>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script>
+    let map, polyline, followIndex = 0;
+    let chartInstance = null;
+
+    // تهيئة التاريخ الافتراضي لليوم
+    window.addEventListener('DOMContentLoaded', () => {
+        const today = new Date().toISOString().split('T')[0];
+        if(document.getElementById('attDate')) document.getElementById('attDate').value = today;
+    });
+
+    function showPage(id, btn) {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        
+        // تحسين أداء الخريطة عند العرض
+        if(id === 'bus-page' && map) {
+            setTimeout(() => {
+                map.invalidateSize();
+            }, 300);
+        }
+        
+        // تشغيل الرسم البياني إذا انتقل لصفحة المتابعة
+        if(id === 'follow-page' && followIndex === 3) {
+            renderMonthlyChart();
+        }
+    }
+
+    function navFollow(step) {
+        followIndex += step;
+        const slider = document.getElementById('slider');
+        slider.style.transform = `translateX(${followIndex * 100}%)`;
+        
+        document.getElementById('prevBtn').disabled = (followIndex === 0);
+        document.getElementById('nextBtn').disabled = (followIndex === 3);
+        
+        if(followIndex === 3) {
+            setTimeout(renderMonthlyChart, 400);
+        }
+    }
+
+    function renderMonthlyChart() {
+        const ctx = document.getElementById('monthlyChart').getContext('2d');
+        if (chartInstance) chartInstance.destroy();
+        chartInstance = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['الأسبوع 1', 'الأسبوع 2', 'الأسبوع 3', 'الأسبوع 4'],
+                datasets: [{ 
+                    label: 'معدل الأداء %', 
+                    data: [85, 92, 88, 96], 
+                    borderColor: '#27ae60', 
+                    backgroundColor: 'rgba(39, 174, 96, 0.1)',
+                    tension: 0.4, 
+                    fill: true 
+                }]
+            },
+            options: { 
+                responsive: true, 
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: false, min: 70, max: 100 }
+                }
+            }
+        });
+    }
+
+    function handleImage(input) {
+        const file = input.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = document.getElementById('previewImg');
+                img.src = e.target.result;
+                img.style.display = 'block';
+                document.getElementById('imgPlaceholder').style.display = 'none';
+            }
+            reader.readAsDataURL(file);
+        }
+    }
+
+    function saveStudentData() {
+        const name = document.getElementById('stName').value;
+        if(!name) {
+            alert("يرجى إدخال اسم الطالب بالكامل أولاً.");
+            return;
+        }
+
+        const data = {
+            "اسم الطالب": name,
+            "الجنس": document.getElementById('stGender').value,
+            "العمر": document.getElementById('stAge').value + " سنة",
+            "فصيلة الدم": document.getElementById('stBlood').value,
+            "المستوى الدراسي": document.getElementById('stLevel').value,
+            "رقم التواصل": document.getElementById('stPhone').value,
+            "حالة الطوارئ": document.getElementById('stEmergency').value,
+            "العنوان": document.getElementById('stAddress').value,
+            "ملاحظات طبية": document.getElementById('stHealth').value || "لا يوجد"
+        };
+
+        const imgPath = document.getElementById('previewImg').src;
+        let cardHtml = "";
+        
+        if(imgPath && imgPath.startsWith('data:image')) {
+            cardHtml += `<div style="grid-column: 1 / -1; text-align: center; margin-bottom: 10px;">
+                            <img src="${imgPath}" style="width:110px; height:110px; border-radius:50%; border:4px solid var(--accent-gold); object-fit:cover;">
+                         </div>`;
+        }
+
+        for (const [key, value] of Object.entries(data)) {
+            cardHtml += `<div><span class="data-label">${key}:</span> <br> ${value}</div>`;
+        }
+
+        document.getElementById('studentCard').innerHTML = cardHtml;
+        document.getElementById('displayArea').style.display = 'block';
+        
+        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+        alert("تم تحديث وحفظ بيانات الطالب بنجاح ✨");
+    }
+
+    function addAttendance() {
+        const date = document.getElementById('attDate').value;
+        const status = document.getElementById('attStatus').value;
+        if(!date) {
+            alert("يرجى اختيار التاريخ أولاً.");
+            return;
+        }
+        
+        let cls = "present";
+        if (status.includes("غائب")) cls = "absent";
+        if (status.includes("متأخر")) cls = "late";
+
+        const newItem = `
+            <div class="card att-item ${cls}">
+                <div><b>📅 التاريخ:</b> ${date}</div>
+                <div><b>الحالة:</b> ${status}</div>
+            </div>`;
+            
+        document.getElementById('attendance-list').insertAdjacentHTML('afterbegin', newItem);
+    }
+
+    let balance = 0;
+    function addPayment() {
+        const desc = document.getElementById('payDesc').value;
+        const amount = document.getElementById('payAmount').value;
+        
+        if(!desc || !amount) {
+            alert("يرجى ملء بيانات الوصف والمبلغ.");
+            return;
+        }
+        
+        balance += parseFloat(amount);
+        document.getElementById('totalBalance').innerText = balance.toLocaleString() + " ج.م";
+        
+        const payItem = `
+            <div class="card" style="display:flex; justify-content:space-between; align-items:center; border-left: 5px solid var(--success);">
+                <span>${desc}</span>
+                <b style="color:var(--success);">+ ${parseFloat(amount).toLocaleString()} ج.م</b>
+            </div>`;
+            
+        document.getElementById('payment-list').insertAdjacentHTML('afterbegin', payItem);
+        document.getElementById('payDesc').value = "";
+        document.getElementById('payAmount').value = "";
+    }
+
+    function initMap() {
+        // تم تعطيل scrollWheelZoom و dragging افتراضياً لتحسين تجربة تصفح الصفحة على الموبايل
+        map = L.map('map', {
+            scrollWheelZoom: false,
+            dragging: false,
+            tap: false
+        }).setView([30.0444, 31.2357], 12);
+        
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+        
+        // تفعيل التفاعل مع الخريطة بمجرد الضغط عليها
+        map.on('click', function() {
+            map.dragging.enable();
+            if (map.tap) map.tap.enable();
+        });
+    }
+
+    function updateBusPath() {
+        if(polyline) map.removeLayer(polyline);
+        
+        // محاكاة لخط سير (القاهرة إلى نقطة افتراضية)
+        polyline = L.polyline([
+            [30.0444, 31.2357], 
+            [30.0700, 31.2800],
+            [30.1000, 31.3200]
+        ], {color: '#8B4513', weight: 5, opacity: 0.7}).addTo(map);
+        
+        map.fitBounds(polyline.getBounds());
+        alert("تم تحديث موقع الباص والوجهة القادمة.");
+    }
+
+    function reportBusAbsence() { 
+        if(confirm("هل أنت متأكد من رغبتك في إرسال بلاغ غياب الباص للمدرسة اليوم؟")) {
+            alert("تم إرسال بلاغ غياب الباص بنجاح. سيتم التواصل معكم قريباً."); 
+        }
+    }
+</script>
+</body>
+</html>
